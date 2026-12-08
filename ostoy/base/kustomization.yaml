@@ -4,4 +4,4 @@ kind: Kustomization
 namespace: ostoy
 
 resources:
-  - github.com/daytwo-internal/gitops-catalog/ostoy/overlays/default
+  - namespace.yaml
