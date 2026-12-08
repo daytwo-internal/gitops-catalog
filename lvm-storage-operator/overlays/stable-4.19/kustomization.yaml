@@ -22,7 +22,8 @@ patches:
     patch: |-
       - op: replace
         path: /spec/targetNamespaces
-        value: openshift-storage
+        value:
+          - openshift-storage
 
   - target:
       kind: Subscription

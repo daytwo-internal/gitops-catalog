@@ -1,0 +1,33 @@
+# AGENTS.md
+
+Kustomize catalog of OpenShift operators consumed by Argo CD from
+`github.com/daytwo-internal/gitops-catalog`.
+
+## Rules
+
+- Validate every overlay with `oc kustomize <operator>/overlays/<channel>`.
+  For CRDs that already exist in a cluster, add `oc apply --dry-run=server`.
+- Never apply a base directly and never commit a real channel into a base.
+- Keep one directory per channel under `overlays/`. Do not remove old OpenShift
+  4.x overlays: consumers on 4.x still use them.
+- Consumers pin a release tag. Do not reference `main` from a live Application.
+- Tags are created by the repository owner after the merge.
+
+## Non-obvious facts
+
+- `base/subscription.yaml` carries `channel: PATCH-ME` on purpose. Each overlay
+  replaces `/spec/channel`.
+- Channel availability depends on the catalog source, not only on the OpenShift
+  version. The same package can expose different channels in
+  `redhat-operators` and `redhat-operators-420`.
+- `okd-cert-manager` and `okderators` are OKD only. They have no OpenShift
+  subscription target.
+- `keycloak-operator` is the community operator and no DayTwo component uses
+  it. RHBK (`redhat-keycloak-operator`, `rhbk-operator`, images from
+  `registry.redhat.io/rhbk/`) is the only Keycloak operator DayTwo deploys.
+- `redhat-keycloak-operator/overlays/stable-v26.6` is the current RHBK overlay.
+  `stable-v26` is a legacy alias for the same CSV.
+- `openshift-devspaces` leaves `spec.devEnvironments.allowedSources.urls` as
+  `PATCH-ME`; the consumer sets the allowed git source.
+
+Hub: https://github.com/daytwo-internal/daytwo-infrastructure

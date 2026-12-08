@@ -1,3 +1,11 @@
 # OKDerators
 
-This is the [OKDerators](https://github.com/okd-project/okderators-catalog-index) catalog, that contains a curated selection of operators for OKD.
+OKD only. This is the [OKDerators](https://github.com/okd-project/okderators-catalog-index)
+catalog, a curated selection of operators for OKD. It does not apply to
+OpenShift.
+
+The current *overlays* select the catalog image for the OKD release:
+
+* [4.15](overlays/4.15)
+* [4.18](overlays/4.18)
+* [4.19](overlays/4.19)
