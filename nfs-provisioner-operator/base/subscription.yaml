@@ -9,4 +9,3 @@ spec:
   name: nfs-provisioner-operator
   source: community-operators
   sourceNamespace: openshift-marketplace
-  startingCSV: PATCH-ME
