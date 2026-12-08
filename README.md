@@ -112,6 +112,7 @@ subscription. Do not use them on OpenShift.
 | NFS CSI driver | `csi-driver-nfs` | `4.12.0` |
 | HTPasswd identity provider | `htpasswd-identity-provider` | None; patch the two `PATCH-ME` fields in a consumer overlay |
 | MailHog | `mailhog` | `default` |
+| OSToy | `ostoy` | `default` |
 | PostgreSQL | `postgresql` | `15`, `16` |
 | Sealed Secrets | `sealed-secrets` | `0.40.0` |
 
@@ -120,7 +121,7 @@ subscription. Do not use them on OpenShift.
 Render every overlay before pushing:
 
 ```bash
-for d in */*/overlays/*; do oc kustomize "$d" >/dev/null || echo "FAIL $d"; done
+for d in */overlays/*; do oc kustomize "$d" >/dev/null || echo "FAIL $d"; done
 ```
 
 Server-side dry run against a cluster, for the overlays whose CRDs already
