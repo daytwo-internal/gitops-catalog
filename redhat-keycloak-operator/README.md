@@ -14,9 +14,11 @@ The current *overlays* available are for the following channels:
 * [stable-v26](overlays/stable-v26) (legacy alias, same CSV as stable-v26.6)
 
 On OCP 5.0.3 the package is published in the `redhat-operators-420` catalog,
-not in `redhat-operators`. Consumers that use that compatibility catalog must
-override `spec.source`. The live DayTwo subscription runs
-`rhbk-operator.v26.6.9-opr.2` on `stable-v26.6`.
+not in `redhat-operators`. The `stable-v26.0` to `stable-v26.6` overlays set
+that source explicitly. The `stable-v26` overlay inherits `redhat-operators`
+for older 4.x clusters; on OCP 5.0.3 use `stable-v26.6` or patch the source.
+The `stable-v26.6` channel currently resolves to
+`rhbk-operator.v26.6.9-opr.2`.
 
 Use this operator, not [`keycloak-operator`](../keycloak-operator), which is
 the community operator.
