@@ -11,7 +11,12 @@ Kustomize catalog of OpenShift operators consumed by Argo CD from
 - Never apply a base directly and never commit a real channel into a base.
 - Keep one directory per channel under `overlays/`. Do not remove old OpenShift
   4.x overlays: consumers on 4.x still use them.
-- Consumers pin a release tag. Do not reference `main` from a live Application.
+- Do not retarget an existing overlay path to another CatalogSource. Add a new
+  `<channel>-daytwo` path for the DayTwo source and keep the plain path on the
+  base source.
+- Consumers pin an immutable revision. No tags exist yet, so pin a full commit
+  SHA until the repository owner publishes the first tag. Do not reference
+  `main` from a live Application.
 - Tags are created by the repository owner after the merge.
 
 ## Non-obvious facts
@@ -21,17 +26,28 @@ Kustomize catalog of OpenShift operators consumed by Argo CD from
   default channel.
 - Channel availability depends on the catalog source, not only on the OpenShift
   version. The same package can expose different channels in
-  `redhat-operators` and `redhat-operators-420`. Overlays that need the 4.20
-  index set `spec.source: redhat-operators-420` explicitly. Legacy overlays
-  for 4.x keep `redhat-operators` and do not resolve against the OCP 5.0
-  indexes; the validator reports them as `LEGACY`.
+  `redhat-operators` and `redhat-operators-420`.
+- Split paths: the plain `<channel>` overlay inherits the base source (usually
+  `redhat-operators`/`openshift-marketplace`). The `<channel>-daytwo` overlay
+  patches `spec.source` and `spec.sourceNamespace` explicitly, so it works on
+  DayTwo clusters with the auxiliary source. Plain paths whose channel is not
+  in the OCP 5 index report `LEGACY` on OCP 5.0.3.
+- `scripts/validate-overlays.sh` validates the
+  `(sourceNamespace, source, package, channel)` tuple and every `startingCSV`
+  against the PackageManifests of one concrete cluster. It does not run the OLM
+  resolver or install anything. Run it once per environment; `--strict` also
+  fails compatibility paths that do not resolve there.
 - `okd-cert-manager` and `okderators` are OKD only. They have no OpenShift
   subscription target.
 - `keycloak-operator` is the community operator and no DayTwo component uses
-  it. RHBK (`redhat-keycloak-operator`, `rhbk-operator`, images from
+  it. Its base keeps `operatorhubio-catalog`/`olm`; the `-daytwo` variants pin
+  `community-operators`/`openshift-marketplace`.
+- RHBK (`redhat-keycloak-operator`, `rhbk-operator`, images from
   `registry.redhat.io/rhbk/`) is the only Keycloak operator DayTwo deploys.
-  `redhat-keycloak-operator/overlays/stable-v26.6` is the current overlay;
-  `stable-v26` is a legacy alias for the same CSV.
+  `redhat-keycloak-operator/overlays/stable-v26.6-daytwo` is the current
+  overlay. `stable-v26` inherits `redhat-operators` and is a legacy alias for
+  the same CSV; DayTwo consumes it through a consumer patch that sets
+  `redhat-operators-420`.
 - `openshift-devspaces` leaves `spec.devEnvironments.allowedSources.urls` as
   `PATCH-ME`; the consumer sets the allowed git source.
 
