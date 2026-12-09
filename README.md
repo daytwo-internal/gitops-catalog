@@ -23,9 +23,8 @@ Apply an overlay directly:
 oc apply -k openshift-gitops-operator/overlays/latest
 ```
 
-Reference it from a GitOps repository and pin an immutable revision. No tags
-have been published yet, so the `?ref=v1.0.0` examples from earlier drafts do
-not resolve. Pin a commit SHA that you tested:
+Reference it from a GitOps repository and pin an immutable revision. Pin a
+commit SHA that you tested:
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -35,15 +34,13 @@ resources:
   - github.com/daytwo-internal/gitops-catalog/openshift-gitops-operator/overlays/latest?ref=8616bff6d8d4f729fdc1f7af467d3ae222eb3f2c
 ```
 
-The SHA above was verified on `main` when this document was reviewed. Replace
-it with the revision you tested. Do not reference `main` from a live
-Application: it sends every catalog change straight to the clusters. Once the
-repository owner publishes the first semver tag, pin the tag instead.
+The SHA above was verified on `main`. Replace it with the revision you tested.
+Do not reference `main` from a live Application: it sends every catalog change
+straight to the clusters. Pin a semver tag when one exists; until then, a full
+commit SHA is the only immutable pin.
 
 - Tags use semver: `vMAJOR.MINOR.PATCH`.
-- No tags exist today. The owner creates the first tag after the OpenShift 5
-  catalog is merged to `main`, never from an unmerged branch.
-- Until then, a full commit SHA is the only immutable pin.
+- The owner creates the first tag from `main`, never from an unmerged branch.
 - A tag is immutable. Any later change gets a new tag.
 
 ## Layout
@@ -99,7 +96,7 @@ channel reported by the package manifest. A channel marked `+daytwo` also has a
 | OpenShift Logging | `openshift-logging` | `stable` (legacy), `stable-6.3` (+daytwo), `stable-6.4` (+daytwo), `stable-6.5` (+daytwo), `stable-6.6` (+daytwo), `stable-6.7` (default) |
 | OpenShift Pipelines | `openshift-pipelines-operator` | `pipelines-1.21` (+daytwo), `pipelines-1.22` (+daytwo), `pipelines-1.23` (+daytwo), `pipelines-1.24`, `latest` (default) |
 | OpenShift Virtualization | `openshift-virtualization` | `v4.19`, `v4.20`, `v4.21`, `v4.22` (`stable` channel in base); each overlay pins `startingCSV` |
-| Red Hat Build of Keycloak | `redhat-keycloak-operator` | `stable-v26` (legacy alias), `stable-v26.0` (+daytwo), `stable-v26.2` (+daytwo), `stable-v26.4` (+daytwo), `stable-v26.6` (+daytwo, current) |
+| Red Hat Build of Keycloak | `redhat-keycloak-operator` | `stable-v26` (legacy channel), `stable-v26.0` (+daytwo), `stable-v26.2` (+daytwo), `stable-v26.4` (+daytwo), `stable-v26.6` (+daytwo, current) |
 
 ## Catalog source compatibility
 
@@ -143,13 +140,12 @@ the one that resolves there.
 
 ## Legacy and OKD only
 
-Legacy overlays keep channels that older catalogs published and that older
-clusters still use. Do not remove them. The pre-existing legacy set is 3scale
-`2.15`, ACM `release-2.15`, Loki `stable-6.4` and `stable-6.5`, LVM
-`stable-4.19`, `stable-4.20` and `stable-4.21`, ODF `stable-4.20`, ESO
-`tech-preview-v0.1`, Logging `stable` and RHBK `stable-v26`. On OCP 5.0.3 the
-validator also reports the plain half of every split path as `LEGACY`; that is
-the compatibility half, not a broken DayTwo path.
+Legacy overlays keep channels for older clusters. Do not remove them. The legacy
+set is 3scale `2.15`, ACM `release-2.15`, Loki `stable-6.4` and `stable-6.5`,
+LVM `stable-4.19`, `stable-4.20` and `stable-4.21`, ODF `stable-4.20`, ESO
+`tech-preview-v0.1`, Logging `stable` and RHBK `stable-v26`. The validator
+reports `LEGACY` when the package, source and channel combination is absent from
+the catalog; a plain path is not legacy by itself.
 
 `keycloak-operator` is the community operator and DayTwo does not deploy it.
 Use `redhat-keycloak-operator` (RHBK, images from
@@ -179,8 +175,8 @@ subscription. Do not use them on OpenShift.
 
 ## Validation
 
-Run the local validator. It renders every overlay with `oc kustomize` and
-checks each Subscription against the PackageManifests of the cluster in
+Run the local validator. It renders every OpenShift overlay with `oc kustomize`
+and checks each Subscription against the PackageManifests of the cluster in
 `KUBECONFIG`:
 
 ```bash
