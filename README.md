@@ -110,9 +110,9 @@ legacy alias for the same CSV.
 
 ## Source matrix
 
-These overlays set `spec.source` explicitly because their channel is not in
-the source inherited from the base. CSV is the channel head reported by the
-PackageManifest on OCP 5.0.3.
+These overlays declare `spec.source` explicitly. The 21 Red Hat overlays need
+the 4.20 index; the 2 Keycloak community overlays use the community catalog.
+CSV is the channel head reported by the PackageManifest on OCP 5.0.3.
 
 | Overlay | Package | Source | Channel | CSV |
 |---|---|---|---|---|
