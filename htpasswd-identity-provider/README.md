@@ -20,7 +20,7 @@ remotely, e.g.:
 ```yaml
 # your-repo/operators/htpasswd-idp/kustomization.yaml
 resources:
-  - github.com/daytwo-internal/gitops-catalog/htpasswd-identity-provider/base?ref=8616bff6d8d4f729fdc1f7af467d3ae222eb3f2c
+  - github.com/your-org/gitops-catalog/htpasswd-identity-provider/base?ref=8616bff6d8d4f729fdc1f7af467d3ae222eb3f2c
 
 patches:
   - target:

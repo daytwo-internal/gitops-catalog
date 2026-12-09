@@ -46,10 +46,8 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 # Paths kept for consumers that still use an older catalog source. They are
-# not expected to resolve in every cluster. The list includes the 4.x overlays
-# that predate the OCP 5 channels and the compatibility half of each split path
-# (`<channel>` inherits the base source; `<channel>-daytwo` pins the DayTwo
-# source explicitly).
+# not expected to resolve in every cluster. The list covers 4.x overlays and
+# channels that only exist in an older or auxiliary catalog source.
 COMPATIBILITY_OVERLAYS=(
   3scale/overlays/2.15
   advanced-cluster-management/overlays/release-2.15
