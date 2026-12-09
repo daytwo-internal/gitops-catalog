@@ -162,9 +162,8 @@ render as having no Subscription. Run it once per environment, because catalog
 sources and pinned CSVs differ between clusters.
 
 It requires `oc`, `yq` and `jq`. Overlays in the compatibility list report
-`LEGACY` when they do not resolve in this cluster, including when a
-`startingCSV` is absent, and do not fail the run; pass `--strict` to fail on
-them too. The same failure outside that explicit list is `FAIL`. The script
+`LEGACY` when they do not resolve in this cluster, including when the pinned CSV
+is not published, and do not fail the run; pass `--strict` to fail on them too. The same failure outside that explicit list is `FAIL`. The script
 reads `openshift-marketplace` by default; set `MARKETPLACE_NS` for another
 namespace.
 
