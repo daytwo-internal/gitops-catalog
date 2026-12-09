@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Subscription
+      name: openshift-pipelines-operator
+    patch: |-
+      - op: replace
+        path: /spec/channel
+        value: pipelines-1.23
+      - op: replace
+        path: /spec/source
+        value: redhat-operators-420
+      - op: replace
+        path: /spec/sourceNamespace
+        value: openshift-marketplace

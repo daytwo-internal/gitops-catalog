@@ -12,6 +12,3 @@ patches:
       - op: replace
         path: /spec/channel
         value: pipelines-1.22
-      - op: replace
-        path: /spec/source
-        value: redhat-operators-420

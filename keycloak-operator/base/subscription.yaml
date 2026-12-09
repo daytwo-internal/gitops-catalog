@@ -6,6 +6,6 @@ metadata:
 spec:
   channel: PATCH-ME
   name: keycloak-operator
-  source: community-operators
-  sourceNamespace: openshift-marketplace
+  source: operatorhubio-catalog
+  sourceNamespace: olm
   installPlanApproval: Automatic
