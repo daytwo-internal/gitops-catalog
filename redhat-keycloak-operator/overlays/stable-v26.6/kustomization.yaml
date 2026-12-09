@@ -13,3 +13,6 @@ patches:
       - op: replace
         path: /spec/channel
         value: stable-v26.6
+      - op: replace
+        path: /spec/source
+        value: redhat-operators-420

@@ -13,3 +13,9 @@ patches:
       - op: replace
         path: /spec/channel
         value: candidate
+      - op: replace
+        path: /spec/source
+        value: community-operators
+      - op: replace
+        path: /spec/sourceNamespace
+        value: openshift-marketplace
