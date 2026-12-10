@@ -95,6 +95,7 @@ channel reported by the package manifest.
 | Advanced Cluster Management | `advanced-cluster-management` | `release-2.14`, `release-2.15` (legacy), `release-2.16`, `release-2.17`, `release-5.0` (default), `stable-5.0` |
 | CloudNativePG | `cloudnative-pg` | `candidate`, `stable-v1` (default) |
 | Cluster Observability | `cluster-observability-operator` | `stable` (default) |
+| Compliance Operator | `openshift-compliance-operator` | `stable` (default) |
 | Keycloak (community) | `keycloak-operator` | `alpha`, `candidate`, `fast` (default). Do not deploy with RHBK. |
 | Loki | `loki-operator` | `stable-6.3`, `stable-6.4` (legacy), `stable-6.5` (legacy), `stable-6.6`, `stable-6.7` (default) |
 | LVM Storage | `lvm-storage-operator` | `stable-4.19` (legacy), `stable-4.20` (legacy), `stable-4.21` (legacy), `stable-4.22`, `stable-5.0` (default) |
