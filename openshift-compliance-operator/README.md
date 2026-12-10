@@ -81,10 +81,10 @@ schedule and a binding that uses it:
 oc apply -f openshift-compliance-operator/examples/nightly-scan.yaml
 ```
 
-Adjust `spec.schedule`, `spec.rawResultStorage.size` and
-`spec.rawResultStorage.rotation` to match your retention requirements. Leave
-`spec.autoApplyRemediations` as `false` until the remediations have been
-reviewed.
+Adjust `schedule`, `rawResultStorage.size` and `rawResultStorage.rotation` to
+match your retention requirements. `ScanSetting` keeps these fields at the top
+level, not under `spec`. Leave `autoApplyRemediations` as `false` until the
+remediations have been reviewed.
 
 ### Tailor a profile
 

@@ -3,16 +3,16 @@ kind: ScanSetting
 metadata:
   name: nightly
   namespace: openshift-compliance
-spec:
-  schedule: "0 2 * * *"
-  roles:
-    - master
-    - worker
-  autoApplyRemediations: false
-  rawResultStorage:
-    rotation: 3
-    size: 1Gi
-  showNotApplicable: false
+# ScanSetting usa los campos en la raíz, no bajo spec.
+schedule: "0 2 * * *"
+roles:
+  - master
+  - worker
+autoApplyRemediations: false
+rawResultStorage:
+  rotation: 3
+  size: 1Gi
+showNotApplicable: false
 ---
 apiVersion: compliance.openshift.io/v1alpha1
 kind: ScanSettingBinding
