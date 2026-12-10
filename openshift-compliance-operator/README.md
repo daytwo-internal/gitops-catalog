@@ -4,9 +4,8 @@ Installs the [OpenShift Compliance Operator](https://docs.redhat.com/en/document
 which scans cluster and node configuration against security benchmarks such as
 CIS and DISA STIG, reports the findings and can generate or apply remediations.
 
-The `stable` channel tracks the latest operator release. At the time of writing
-it points to Compliance Operator `1.10.0`, which aligns `ocp4-cis` with the CIS
-Red Hat OpenShift 4 Benchmark v2.0.0 and `ocp4-stig` with DISA STIG V2R6.
+The `stable` channel tracks the latest operator release. Check the current CSV
+with `oc get packagemanifest compliance-operator -n openshift-marketplace`.
 
 Do not use the `base` directory directly: it keeps `channel: PATCH-ME`. Apply an
 overlay instead.
@@ -142,7 +141,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - github.com/daytwo-internal/gitops-catalog/openshift-compliance-operator/overlays/stable?ref=<commit-sha>
+  - github.com/your-org/gitops-catalog/openshift-compliance-operator/overlays/stable?ref=<commit-sha>
 ```
 
 Do not reference `main` from a live Application. The raw scan results and the

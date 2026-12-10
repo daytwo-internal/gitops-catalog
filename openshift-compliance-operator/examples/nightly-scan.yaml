@@ -3,7 +3,7 @@ kind: ScanSetting
 metadata:
   name: nightly
   namespace: openshift-compliance
-# ScanSetting usa los campos en la raíz, no bajo spec.
+# ScanSetting keeps these fields at the top level, not under spec.
 schedule: "0 2 * * *"
 roles:
   - master
