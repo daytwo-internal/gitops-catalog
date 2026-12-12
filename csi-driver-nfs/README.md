@@ -11,3 +11,15 @@ oc apply -k csi-driver-nfs/overlays/4.12.0
 ```
 
 The `examples/` directory has a StorageClass, PVC and Pod to verify the driver.
+
+The overlay pulls four manifests from `kubernetes-csi/csi-driver-nfs`, pinned by
+the commit of the `v4.12.0` tag. Pinning this catalog does not pin that
+repository: bump the four hashes here to move to another build.
+
+The base ships a dedicated `SecurityContextConstraints` (`csi-nfs-driver`) with
+only the volumes, capabilities and `hostNetwork` the driver needs, instead of
+granting the built-in `privileged` SCC. The upstream node plugin still requests
+`privileged: true` because it uses bidirectional mount propagation, which
+Kubernetes only allows for privileged containers. Anyone who can create a pod in
+the `csi-driver-nfs` namespace with `csi-nfs-node-sa` or `csi-nfs-controller-sa`
+inherits those permissions.

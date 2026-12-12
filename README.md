@@ -1,7 +1,7 @@
 # GitOps Catalog
 
 > **Audience:** platform engineers who consume this catalog from Argo CD.
-> **Last reviewed:** 2026-12-09.
+> **Last reviewed:** 2026-12-12.
 
 Curated Kustomize bases and overlays for OpenShift operators that Argo CD
 installs. Most operators ship a base with a `PATCH-ME` channel placeholder and
@@ -62,6 +62,12 @@ ships `stable`. An overlay replaces the channel, plus any other field that is
 specific to that channel, such as `startingCSV` or an operator CR. Do not apply
 a base directly.
 
+`startingCSV` only selects the version OLM installs first. Every Subscription in
+this catalog keeps `installPlanApproval: Automatic` (the OLM default when the
+field is absent), so OLM upgrades the operator to the head of the channel on its
+own. To hold a version you must set `installPlanApproval: Manual` in your own
+overlay and approve each InstallPlan; a `startingCSV` alone does not pin it.
+
 The plain `<channel>` path keeps the base source, usually
 `redhat-operators`/`openshift-marketplace`. For the Keycloak community operator
 it keeps `operatorhubio-catalog`/`olm`.
@@ -87,39 +93,74 @@ patches:
 ## Operators
 
 Channels checked on OpenShift 5.0.3. A channel marked `default` is the default
-channel reported by the package manifest.
+channel reported by the package manifest. Channels that only resolve on an older
+cluster are listed under [Legacy and OKD only](#legacy-and-okd-only).
+
+The overlay directory is the channel name, with one exception: the channel
+`threescale-2.15` lives in `3scale/overlays/2.15`, so a path built from the
+channel name returns 404.
 
 | Operator | Directory | Channels and overlays |
 |---|---|---|
-| 3scale | `3scale` | `threescale-2.13`, `threescale-2.15` (legacy), `threescale-2.16`, `threescale-mas` |
-| Advanced Cluster Management | `advanced-cluster-management` | `release-2.14`, `release-2.15` (legacy), `release-2.16`, `release-2.17`, `release-5.0` (default), `stable-5.0` |
+| 3scale | `3scale` | `threescale-2.13`, `threescale-2.15`, `threescale-2.16`, `threescale-mas` |
+| Advanced Cluster Management | `advanced-cluster-management` | `release-2.14`, `release-2.15`, `release-2.16`, `release-2.17`, `release-5.0` (default), `stable-5.0` |
 | CloudNativePG | `cloudnative-pg` | `candidate`, `stable-v1` (default) |
 | Cluster Observability | `cluster-observability-operator` | `stable` (default) |
 | Compliance Operator | `openshift-compliance-operator` | `stable` (default) |
 | Keycloak (community) | `keycloak-operator` | `alpha`, `candidate`, `fast` (default). Do not deploy with RHBK. |
-| Loki | `loki-operator` | `stable-6.3`, `stable-6.4` (legacy), `stable-6.5` (legacy), `stable-6.6`, `stable-6.7` (default) |
-| LVM Storage | `lvm-storage-operator` | `stable-4.19` (legacy), `stable-4.20` (legacy), `stable-4.21` (legacy), `stable-4.22`, `stable-5.0` (default) |
-| NFS Provisioner | `nfs-provisioner-operator` | `v0.0.8`, `v0.0.9` (`alpha` channel); `startingCSV` pins each build |
+| Loki | `loki-operator` | `stable-6.3`, `stable-6.4`, `stable-6.5`, `stable-6.6`, `stable-6.7` (default) |
+| LVM Storage | `lvm-storage-operator` | `stable-4.19`, `stable-4.20`, `stable-4.21`, `stable-4.22`, `stable-5.0` (default) |
+| NFS Provisioner | `nfs-provisioner-operator` | `v0.0.8`, `v0.0.9` (`alpha` channel); `startingCSV` selects the first install only |
 | NMState | `nmstate-operator` | `stable` (default) |
 | cert-manager Operator for OpenShift | `openshift-cert-manager-operator` | `stable-v1` (default), `stable-v1.18`, `stable-v1.19`, `stable-v1.20`, `stable-v1.21` |
-| OpenShift Data Foundation | `openshift-data-foundation` | `stable-4.19`, `stable-4.20` (legacy), `stable-4.22`, `stable-5.0` (default) |
+| OpenShift Data Foundation | `openshift-data-foundation` | `stable-4.19`, `stable-4.20`, `stable-4.22`, `stable-5.0` (default) |
 | OpenShift Dev Spaces | `openshift-devspaces` | `stable` (default) |
-| External Secrets Operator | `openshift-external-secrets-operator` | `tech-preview-v0.1` (legacy), `stable-v1.0`, `stable-v1.1`, `stable-v1.2`, `stable-v1.3`, `stable-v1` (default) |
+| External Secrets Operator | `openshift-external-secrets-operator` | `tech-preview-v0.1`, `stable-v1.0`, `stable-v1.1`, `stable-v1.2`, `stable-v1.3`, `stable-v1` (default) |
 | OpenShift GitOps | `openshift-gitops-operator` | `gitops-1.7`, `gitops-1.8`, `gitops-1.9`, `gitops-1.22`, `latest` (default) |
-| OpenShift Logging | `openshift-logging` | `stable` (legacy), `stable-6.3`, `stable-6.4`, `stable-6.5`, `stable-6.6`, `stable-6.7` (default) |
+| OpenShift Logging | `openshift-logging` | `stable`, `stable-6.3`, `stable-6.4`, `stable-6.5`, `stable-6.6`, `stable-6.7` (default) |
 | OpenShift Pipelines | `openshift-pipelines-operator` | `pipelines-1.21`, `pipelines-1.22`, `pipelines-1.23`, `pipelines-1.24`, `latest` (default) |
-| OpenShift Virtualization | `openshift-virtualization` | `v4.19`, `v4.20`, `v4.21`, `v4.22` (`stable` channel in base); each overlay pins `startingCSV` |
+| OpenShift Virtualization | `openshift-virtualization` | `v4.19`, `v4.20`, `v4.21`, `v4.22` (`stable` channel in base); each overlay sets the first-install `startingCSV` |
 | Red Hat Build of Keycloak | `redhat-keycloak-operator` | `stable-v26` (legacy channel), `stable-v26.0`, `stable-v26.2`, `stable-v26.4`, `stable-v26.6` |
 
 ## Legacy and OKD only
 
 Legacy overlays keep channels for older clusters. Do not remove them. The
-legacy set is 3scale `2.15`, ACM `release-2.15`, Loki `stable-6.4` and
-`stable-6.5`, LVM `stable-4.19`, `stable-4.20` and `stable-4.21`, ODF
-`stable-4.20`, ESO `tech-preview-v0.1`, Logging `stable` and RHBK
-`stable-v26`. The validator reports `LEGACY` when the package, source and
-channel combination is absent from the catalog; a plain path is not legacy by
-itself.
+authoritative list is `COMPATIBILITY_OVERLAYS` in
+`scripts/validate-overlays.sh`; the validator reports `LEGACY` for a path in
+that list when its `(sourceNamespace, source, package, channel)` tuple does not
+resolve in the cluster under test. A plain path is not legacy by itself. The
+list is:
+
+- 3scale: `overlays/2.15`, `overlays/threescale-2.16`
+- Advanced Cluster Management: `overlays/release-2.14`,
+  `overlays/release-2.15`, `overlays/release-2.16`
+- Keycloak (community): `overlays/alpha`, `overlays/candidate`,
+  `overlays/fast`
+- Loki: `overlays/stable-6.3`, `overlays/stable-6.4`, `overlays/stable-6.5`,
+  `overlays/stable-6.6`
+- LVM Storage: `overlays/stable-4.19`, `overlays/stable-4.20`,
+  `overlays/stable-4.21`
+- OpenShift Data Foundation: `overlays/stable-4.19`, `overlays/stable-4.20`
+- OpenShift Virtualization: `overlays/v4.19`, `overlays/v4.20`,
+  `overlays/v4.21`
+- External Secrets Operator: `overlays/tech-preview-v0.1`,
+  `overlays/stable-v1.0`, `overlays/stable-v1.1`
+- OpenShift Logging: `overlays/stable`, `overlays/stable-6.3`,
+  `overlays/stable-6.4`, `overlays/stable-6.5`, `overlays/stable-6.6`
+- OpenShift Pipelines: `overlays/pipelines-1.21`, `overlays/pipelines-1.22`,
+  `overlays/pipelines-1.23`
+- cert-manager Operator for OpenShift: `overlays/stable-v1.18`,
+  `overlays/stable-v1.19`
+- Red Hat Build of Keycloak: `overlays/stable-v26`,
+  `overlays/stable-v26.0`, `overlays/stable-v26.2`, `overlays/stable-v26.4`,
+  `overlays/stable-v26.6`
+
+Most of them are channels that a 5.0 cluster only publishes from the 4.x catalog
+source, or channels that no catalog source publishes anymore. The community
+`keycloak-operator` paths point at `operatorhubio-catalog` in the `olm`
+namespace, which this catalog does not install. Keeping them here means a
+regression in a current overlay still fails the run, because a path outside the
+list never reports `LEGACY`.
 
 `keycloak-operator` is the community operator. Use `redhat-keycloak-operator`
 (RHBK, images from `registry.redhat.io/rhbk/`) when you need Red Hat support.
@@ -139,12 +180,17 @@ subscription. Do not use them on OpenShift.
 |---|---|---|
 | NFS CSI driver | `csi-driver-nfs` | `4.12.0` |
 | HTPasswd identity provider | `htpasswd-identity-provider` | None; patch the two `PATCH-ME` fields in a consumer overlay |
-| MailHog | `mailhog` | `default` |
+| MailHog | `mailhog` | `default`, `route` |
 | OSToy | `ostoy` | `default` |
 | PostgreSQL | `postgresql` | `15`, `16` |
 | Sealed Secrets | `sealed-secrets` | `0.40.0` |
 
 ## Validation
+
+CI runs on every push to `main` and on every pull request:
+`.github/workflows/render-overlays.yaml` installs kustomize and runs
+`kustomize build` on every overlay in `*/overlays/*/`. It also fails when a
+`kustomization.yaml` references a `refs/heads` URL. It needs no cluster.
 
 Run the local validator. It renders every OpenShift overlay with `oc kustomize`
 and checks each Subscription against the PackageManifests of the cluster in

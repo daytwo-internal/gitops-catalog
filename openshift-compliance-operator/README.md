@@ -97,9 +97,11 @@ oc apply -f openshift-compliance-operator/examples/tailored-scansettingbinding.y
 
 Use `spec.disableRules`, `spec.enableRules`, `spec.manualRules` and
 `spec.setValues` to change the profile. `spec.extends` must reference an
-existing `Profile`; list the names with `oc get rules -n openshift-compliance`
-and `oc get variables -n openshift-compliance` before using them. The TailoredProfile is `READY` when its
-status reports a generated profile ID.
+existing `Profile`; list the profile names with
+`oc get profiles -n openshift-compliance` and inspect the rules and variables of
+one profile with `oc get rules` and `oc get variables` in the same namespace
+before using them. The TailoredProfile is `READY` when its status reports a
+generated profile ID.
 
 ### Review and apply remediations
 

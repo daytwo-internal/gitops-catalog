@@ -15,9 +15,10 @@ patched by an overlay before this works:
 - `spec.channel` of the `Subscription` (see `overlays/stable`).
 - `spec.devEnvironments.allowedSources.urls` of the `CheCluster`: the
   git URL prefix(es) allowed as a workspace source (e.g.
-  `https://github.com/your-org/*`). Left as `PATCH-ME` in `base` and in
-  `overlays/stable` on purpose. This is specific to whoever consumes this
-  component, there is no sane shared default.
+  `https://github.com/your-org/*`). `base` keeps `PATCH-ME`;
+  `overlays/stable` replaces it with that example prefix, which is still a
+  placeholder for your organization. Replace it with the prefixes you actually
+  allow before you apply the overlay.
 
 Applying the `Subscription` and the `CheCluster` in the same `oc apply -k`
 works, but only once the operator's CRD exists. The first apply after a

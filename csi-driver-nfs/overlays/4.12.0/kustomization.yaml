@@ -3,9 +3,10 @@ kind: Kustomization
 
 namespace: csi-driver-nfs
 
+# v4.12.0 tag of kubernetes-csi/csi-driver-nfs, pinned by commit so the branch is not followed.
 resources:
   - ../../base
-  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/refs/heads/release-4.12/deploy/v4.12.0/rbac-csi-nfs.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/refs/heads/release-4.12/deploy/v4.12.0/csi-nfs-driverinfo.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/refs/heads/release-4.12/deploy/v4.12.0/csi-nfs-controller.yaml
-  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/refs/heads/release-4.12/deploy/v4.12.0/csi-nfs-node.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/57ba72f46ca0864b16e9523ee71e88878c0a5c48/deploy/v4.12.0/rbac-csi-nfs.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/57ba72f46ca0864b16e9523ee71e88878c0a5c48/deploy/v4.12.0/csi-nfs-driverinfo.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/57ba72f46ca0864b16e9523ee71e88878c0a5c48/deploy/v4.12.0/csi-nfs-controller.yaml
+  - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/57ba72f46ca0864b16e9523ee71e88878c0a5c48/deploy/v4.12.0/csi-nfs-node.yaml
