@@ -16,6 +16,12 @@ shares that key. The scripts under `scripts/` dump the key to `~/.bitnami` with
 `0600` permissions and ask for explicit confirmation before deleting keys.
 Read them before running them.
 
+To rotate the key, move the `sealedsecrets.bitnami.com/sealed-secrets-key=active`
+label to `=compromised` on the old Secret, restart the controller so it creates
+a new active key, re-seal every `SealedSecret` with the new public key, and
+delete the old Secret only after they all decrypt. Deleting the only active key
+before re-sealing makes every `SealedSecret` unrecoverable.
+
 The current *overlays* available are for the following channel:
 
 * [0.40.0](overlays/0.40.0)
