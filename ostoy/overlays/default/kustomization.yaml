@@ -1,6 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+namespace: ostoy
+
+# daytwolabs/ostoy commit; the main branch is not followed from here.
 resources:
   - ../../base
-  - https://raw.githubusercontent.com/daytwolabs/ostoy/refs/heads/main/ostoy.yaml
+  - https://raw.githubusercontent.com/daytwolabs/ostoy/2aa74fc987d51845a7d7909218e79398122b6abe/ostoy.yaml
