@@ -19,4 +19,4 @@ patches:
     patch: |-
       - op: replace
         path: /spec/devEnvironments/allowedSources/urls/0
-        value: PATCH-ME
+        value: https://github.com/your-org/*
