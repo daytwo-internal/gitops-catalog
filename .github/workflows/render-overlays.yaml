@@ -13,38 +13,55 @@ jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
 
       - name: Install kustomize
         run: |
           set -euo pipefail
           version=5.8.1
-          curl -fsSL -o /tmp/kustomize.tar.gz \
-            "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${version}/kustomize_v${version}_linux_amd64.tar.gz"
-          tar -xzf /tmp/kustomize.tar.gz -C /tmp
-          sudo install -m 755 /tmp/kustomize /usr/local/bin/kustomize
-          kustomize version
+          release="https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${version}"
+          archive="kustomize_v${version}_linux_amd64.tar.gz"
+          tmp=$(mktemp -d)
+          curl -fsSL -o "$tmp/$archive" "$release/$archive"
+          curl -fsSL -o "$tmp/checksums.txt" "$release/checksums.txt"
+          expected=$(awk -v name="$archive" '$2 == name { print $1 }' "$tmp/checksums.txt")
+          actual=$(sha256sum "$tmp/$archive" | awk '{ print $1 }')
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "Checksum mismatch for $archive: expected '$expected', got '$actual'" >&2
+            exit 1
+          fi
+          tar -xzf "$tmp/$archive" -C "$tmp"
+          install -d "$HOME/.local/bin"
+          install -m 755 "$tmp/kustomize" "$HOME/.local/bin/kustomize"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/kustomize" version
 
-      - name: Build every overlay
+      - name: Build every kustomization directory
         run: |
           set -euo pipefail
-          status=0
-          for dir in */overlays/*/; do
-            dir=${dir%/}
+          mapfile -d '' dirs < <(find . -name kustomization.yaml -not -path './.git/*' -printf '%h\0' | sort -zu)
+          if [ "${#dirs[@]}" -eq 0 ]; then
+            echo "No kustomization.yaml found" >&2
+            exit 1
+          fi
+          failed=0
+          for dir in "${dirs[@]}"; do
             if out=$(kustomize build "$dir" 2>&1); then
               printf 'OK   %s\n' "$dir"
             else
               printf 'FAIL %s\n%s\n' "$dir" "$out"
-              status=1
+              failed=1
             fi
           done
-          exit "$status"
+          exit "$failed"
 
-      - name: Reject mutable branch references
+      - name: Reject mutable remote references
         run: |
           set -euo pipefail
-          if grep -Rn --include=kustomization.yaml 'refs/heads' .; then
+          # A commit-pinned URL has a 40-character hex revision and matches none of these patterns.
+          pattern='refs/heads|[?&]ref=(main|master)([&#]|$)|raw\.githubusercontent\.com/[^/]+/[^/]+/(main|master)/|github\.com/[^/]+/[^/]+/(blob|raw|tree)/(main|master)/'
+          if grep -RnE --include=kustomization.yaml "$pattern" .; then
             echo "Pin remote manifests by commit or tag, not by branch." >&2
             exit 1
           fi
-          echo "No refs/heads in kustomization files."
+          echo "Remote references are pinned by commit or tag."
