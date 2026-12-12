@@ -12,9 +12,10 @@ OpenShift assigns from the namespace range. `runAsNonRoot` and the
 The default key is created by the controller on first start. Back it up only if
 you need to restore it after a lost cluster, and treat the backup as the most
 sensitive secret you own: it decrypts every `SealedSecret` of every cluster that
-shares that key. The scripts under `scripts/` dump the key to `~/.bitnami` with
-`0600` permissions and ask for explicit confirmation before deleting keys.
-Read them before running them.
+shares that key. The scripts under `scripts/` write a dated backup under
+`~/.bitnami` with `0600` permissions, never overwrite an earlier backup, and
+validate the file against the API server before deleting keys. They ask for
+explicit confirmation before the delete. Read them before running them.
 
 To rotate the key, move the `sealedsecrets.bitnami.com/sealed-secrets-key=active`
 label to `=compromised` on the old Secret, restart the controller so it creates
