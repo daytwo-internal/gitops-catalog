@@ -4,12 +4,16 @@ kind: Kustomization
 namespace: sealed-secrets
 
 resources:
+  - ../../base
   - https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.40.0/controller.yaml
 
 patches:
+  # OpenShift assigns UID and fsGroup from the namespace range; the SCC rejects fixed values.
   - patch: |-
       - op: remove
-        path: /spec/template/spec/securityContext
+        path: /spec/template/spec/securityContext/fsGroup
+      - op: remove
+        path: /spec/template/spec/securityContext/runAsUser
     target:
       group: apps
       kind: Deployment
