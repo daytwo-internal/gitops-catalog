@@ -1,0 +1,50 @@
+name: Render overlays
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kustomize
+        run: |
+          set -euo pipefail
+          version=5.8.1
+          curl -fsSL -o /tmp/kustomize.tar.gz \
+            "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${version}/kustomize_v${version}_linux_amd64.tar.gz"
+          tar -xzf /tmp/kustomize.tar.gz -C /tmp
+          sudo install -m 755 /tmp/kustomize /usr/local/bin/kustomize
+          kustomize version
+
+      - name: Build every overlay
+        run: |
+          set -euo pipefail
+          status=0
+          for dir in */overlays/*/; do
+            dir=${dir%/}
+            if out=$(kustomize build "$dir" 2>&1); then
+              printf 'OK   %s\n' "$dir"
+            else
+              printf 'FAIL %s\n%s\n' "$dir" "$out"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      - name: Reject mutable branch references
+        run: |
+          set -euo pipefail
+          if grep -Rn --include=kustomization.yaml 'refs/heads' .; then
+            echo "Pin remote manifests by commit or tag, not by branch." >&2
+            exit 1
+          fi
+          echo "No refs/heads in kustomization files."
