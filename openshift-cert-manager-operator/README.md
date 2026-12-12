@@ -11,6 +11,13 @@ older or auxiliary catalog. The plain paths keep the base source for
 compatibility; a consumer that has another source patches `spec.source` and
 `spec.sourceNamespace` in its own overlay.
 
+On a cluster where cert-manager is already installed, applying an overlay that
+carries a different `OperatorGroup` name creates a second `OperatorGroup` in
+`cert-manager-operator` and OLM stops resolving the package. The base uses
+`cert-manager-operator-og` with `spec.targetNamespaces: [cert-manager-operator]`,
+the name the OpenShift console creates. If your cluster has another name, patch
+`/metadata/name` in your own overlay.
+
 The current *overlays* available are for the following channels:
 
 * [stable-v1](overlays/stable-v1) (default channel on OCP 5.0.3)
